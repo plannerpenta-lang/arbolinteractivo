@@ -1,0 +1,1178 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>Aceptación de Pagos</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --mc-red: #EB001B;
+      --mc-yellow: #F79E1B;
+      --mc-red-dark: #C8102E;
+      --bg: #FFFFFF;
+      --surface: #F7F8FA;
+      --border: #E2E6EB;
+      --text: #1A1A2E;
+      --text-muted: #6B7280;
+      --success: #059669;
+      --blue: #2563EB;
+      --shadow: 0 4px 16px rgba(0,0,0,0.08);
+      --radius: 16px;
+      --radius-sm: 10px;
+    }
+
+    * { margin: 0; padding: 0; box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      background: var(--surface);
+      color: var(--text);
+      min-height: 100dvh;
+    }
+
+    .header {
+      background: var(--bg);
+      padding: 14px 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-bottom: 1px solid var(--border);
+      position: sticky;
+      top: 0;
+      z-index: 10;
+    }
+    .header-logo { height: 24px; width: auto; }
+    .header-title { font-size: 14px; font-weight: 600; }
+    .header-badge {
+      background: var(--mc-red);
+      color: #fff;
+      font-size: 9px;
+      font-weight: 700;
+      padding: 3px 7px;
+      border-radius: 20px;
+      letter-spacing: 0.5px;
+      text-transform: uppercase;
+    }
+
+    .progress {
+      background: var(--bg);
+      padding: 10px 20px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .progress-track { flex: 1; height: 3px; background: var(--border); border-radius: 3px; overflow: hidden; }
+    .progress-fill {
+      height: 100%;
+      background: linear-gradient(90deg, var(--mc-red), var(--mc-yellow));
+      border-radius: 3px;
+      transition: width 0.4s ease;
+      width: 0%;
+    }
+    .progress-label { font-size: 11px; color: var(--text-muted); white-space: nowrap; }
+
+    .trail {
+      background: var(--bg);
+      padding: 8px 20px;
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      overflow-x: auto;
+      border-bottom: 1px solid var(--border);
+      scrollbar-width: none;
+    }
+    .trail::-webkit-scrollbar { display: none; }
+    .trail-item { font-size: 11px; color: var(--text-muted); white-space: nowrap; padding: 2px 6px; border-radius: 4px; }
+    .trail-item.active { color: var(--mc-red); font-weight: 600; }
+    .trail-sep { color: var(--border); font-size: 12px; }
+
+    .main {
+      max-width: 540px;
+      margin: 0 auto;
+      padding: 24px 16px 40px;
+      min-height: calc(100dvh - 90px);
+    }
+
+    .card-wrap {
+      position: relative;
+    }
+    .card {
+      background: var(--bg);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      overflow: hidden;
+      animation: card-in 0.35s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+    @keyframes card-in {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .route-tag {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: var(--text);
+      color: #fff;
+      font-size: 11px;
+      font-weight: 700;
+      padding: 5px 10px;
+      border-radius: 20px;
+      margin: 16px 20px 12px;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+    .route-tag svg { width: 12px; height: 12px; }
+
+    .q-header { padding: 0 20px; display: flex; align-items: flex-start; gap: 12px; }
+    .q-num {
+      width: 36px;
+      height: 36px;
+      background: linear-gradient(135deg, var(--mc-red), var(--mc-red-dark));
+      color: #fff;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 14px;
+      font-weight: 700;
+      flex-shrink: 0;
+      margin-top: 18px;
+    }
+    .q-text { font-size: 17px; font-weight: 600; line-height: 1.4; color: var(--text); padding: 20px 0 0; }
+    .q-body { padding: 16px 20px 20px; }
+
+    .condition-box {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 10px 14px;
+      margin: 12px 20px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .condition-box svg { width: 16px; height: 16px; color: var(--mc-red); flex-shrink: 0; }
+    .condition-box span { font-size: 13px; color: var(--text-muted); line-height: 1.4; }
+
+    .options { display: grid; gap: 10px; }
+    .option-btn {
+      background: var(--bg);
+      border: 2px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 16px;
+      text-align: center;
+      font-size: 15px;
+      font-weight: 600;
+      color: var(--text);
+      cursor: pointer;
+      transition: border-color 0.2s, background 0.2s, transform 0.1s;
+      font-family: inherit;
+      -webkit-appearance: none;
+      width: 100%;
+    }
+    .option-btn:hover { border-color: var(--mc-red); }
+    .option-btn:active { transform: scale(0.98); background: var(--mc-red); border-color: var(--mc-red); color: #fff; }
+
+    .r-hero {
+      background: linear-gradient(135deg, var(--mc-red) 0%, var(--mc-red-dark) 100%);
+      color: #fff;
+      padding: 32px 24px 28px;
+      text-align: center;
+      position: relative;
+      overflow: hidden;
+    }
+    .r-hero::before {
+      content: '';
+      position: absolute;
+      top: -50%;
+      right: -20%;
+      width: 200px;
+      height: 200px;
+      background: radial-gradient(circle, rgba(255,255,255,0.1) 0%, transparent 70%);
+      border-radius: 50%;
+    }
+    .r-icon {
+      width: 64px;
+      height: 64px;
+      background: rgba(255,255,255,0.25);
+      backdrop-filter: blur(10px);
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin: 0 auto 16px;
+      position: relative;
+      z-index: 1;
+    }
+    .r-icon svg { width: 32px; height: 32px; }
+    .r-category {
+      display: inline-block;
+      font-size: 10px;
+      text-transform: uppercase;
+      letter-spacing: 1.5px;
+      opacity: 0.85;
+      font-weight: 600;
+      margin-bottom: 8px;
+      position: relative;
+      z-index: 1;
+    }
+    .r-title {
+      font-size: 24px;
+      font-weight: 700;
+      margin-top: 4px;
+      line-height: 1.2;
+      position: relative;
+      z-index: 1;
+    }
+    .r-desc {
+      font-size: 14px;
+      opacity: 0.9;
+      margin-top: 10px;
+      line-height: 1.5;
+      position: relative;
+      z-index: 1;
+    }
+    .r-body { padding: 24px 20px; }
+
+    .r-action-card {
+      background: var(--surface);
+      border: 1.5px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 16px;
+      margin-bottom: 16px;
+      display: flex;
+      align-items: flex-start;
+      gap: 12px;
+    }
+    .r-action-icon {
+      width: 36px;
+      height: 36px;
+      background: var(--mc-red);
+      color: #fff;
+      border-radius: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+    .r-action-icon svg { width: 18px; height: 18px; }
+    .r-action-content { flex: 1; min-width: 0; }
+    .r-action-label {
+      font-size: 10px;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      color: var(--mc-red);
+      font-weight: 700;
+      margin-bottom: 4px;
+    }
+    .r-action-text {
+      font-size: 13px;
+      color: var(--text);
+      line-height: 1.5;
+    }
+
+    .r-features {
+      display: grid;
+      gap: 8px;
+      margin-bottom: 16px;
+    }
+    .r-feature {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 13px;
+      color: var(--text);
+    }
+    .r-feature svg {
+      width: 16px;
+      height: 16px;
+      color: var(--success);
+      flex-shrink: 0;
+    }
+
+    .fin-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: rgba(5,150,105,0.15);
+      border: 1px solid rgba(5,150,105,0.4);
+      color: #fff;
+      font-size: 11px;
+      font-weight: 700;
+      padding: 5px 10px;
+      border-radius: 20px;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      margin-top: 14px;
+      position: relative;
+      z-index: 1;
+    }
+    .fin-badge svg { width: 12px; height: 12px; }
+
+    .cta-btn {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      width: 100%;
+      background: var(--mc-red);
+      color: #fff;
+      border: none;
+      border-radius: var(--radius-sm);
+      padding: 16px 20px;
+      font-size: 15px;
+      font-weight: 600;
+      font-family: inherit;
+      cursor: pointer;
+      margin-top: 14px;
+    }
+    .restart-btn {
+      display: block;
+      width: 100%;
+      background: none;
+      border: 2px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 14px;
+      font-size: 14px;
+      font-weight: 600;
+      font-family: inherit;
+      color: var(--text-muted);
+      cursor: pointer;
+      margin-top: 10px;
+    }
+
+    .back-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      background: none;
+      border: none;
+      font-size: 13px;
+      font-weight: 500;
+      font-family: inherit;
+      color: var(--text-muted);
+      cursor: pointer;
+      padding: 6px 0;
+      margin-bottom: 16px;
+    }
+    .back-btn svg { width: 16px; height: 16px; }
+    .back-btn.hidden { display: none; }
+
+    /* Clickable breadcrumb */
+    .trail-item.clickable {
+      cursor: pointer;
+      transition: background 0.15s, color 0.15s;
+    }
+    .trail-item.clickable:hover {
+      background: var(--surface);
+      color: var(--text);
+    }
+    .trail-item.clickable:active {
+      background: var(--mc-red);
+      color: #fff;
+    }
+
+    /* Journey summary on result */
+    .journey {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 14px 16px;
+      margin-bottom: 16px;
+    }
+    .journey-label {
+      font-size: 10px;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      color: var(--text-muted);
+      font-weight: 700;
+      margin-bottom: 10px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .journey-label svg { width: 12px; height: 12px; }
+    .journey-steps {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .journey-step {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 13px;
+    }
+    .journey-bullet {
+      width: 20px;
+      height: 20px;
+      background: var(--mc-red);
+      color: #fff;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 10px;
+      font-weight: 700;
+      flex-shrink: 0;
+    }
+    .journey-q {
+      color: var(--text-muted);
+      font-size: 12px;
+      line-height: 1.3;
+    }
+    .journey-a {
+      color: var(--text);
+      font-weight: 600;
+    }
+
+    /* Confetti */
+    .confetti-container {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      overflow: hidden;
+      z-index: 1000;
+    }
+    .confetti {
+      position: absolute;
+      width: 8px;
+      height: 8px;
+      top: -20px;
+      animation: confetti-fall 2.5s cubic-bezier(0.25, 0.46, 0.45, 0.94) forwards;
+    }
+    @keyframes confetti-fall {
+      0% {
+        transform: translateY(0) rotate(0deg);
+        opacity: 1;
+      }
+      100% {
+        transform: translateY(100vh) rotate(720deg);
+        opacity: 0;
+      }
+    }
+    /* Success check animation */
+    @keyframes check-pop {
+      0% { transform: scale(0); opacity: 0; }
+      50% { transform: scale(1.2); opacity: 1; }
+      100% { transform: scale(1); opacity: 1; }
+    }
+    .r-icon.animate {
+      animation: check-pop 0.6s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+
+    @media (min-width: 768px) {
+      .main { padding: 40px 24px 60px; }
+      .q-text { font-size: 19px; }
+      .option-btn { padding: 18px; font-size: 16px; }
+    }
+  </style>
+</head>
+<body>
+
+  <header class="header">
+    <img src="logomastercard.svg" alt="Mastercard" class="header-logo" onerror="this.style.opacity='0'">
+    <span class="header-title">Aceptación de Pagos</span>
+    <span class="header-badge">Asistente</span>
+  </header>
+
+  <div class="progress">
+    <span class="progress-label" id="progress-label">1 / 6</span>
+    <div class="progress-track">
+      <div class="progress-fill" id="progress-fill"></div>
+    </div>
+  </div>
+
+  <div class="trail" id="trail"></div>
+
+  <div class="main">
+    <button class="back-btn hidden" id="back-btn">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="15 18 9 12 15 6"></polyline></svg>
+      Atrás
+    </button>
+    <div class="card-wrap" id="card-wrap"></div>
+  </div>
+
+  <script>
+    'use strict';
+
+    // ── TREE ──────────────────────────────────────────────────────────
+    const TREE = [
+      // P1
+      {
+        id: 'p1',
+        title: '¿Actualmente recibe pagos con tarjetas?',
+        type: 'question',
+        options: [
+          { text: 'Sí', next: 'ap2' },
+          { text: 'No', next: 'bp2' }
+        ]
+      },
+
+      // ══════ RUTA A ══════
+      {
+        id: 'ap2',
+        route: 'Ruta A — Ya recibe pagos con tarjeta',
+        title: '¿Los pagos los recibe a través de Bancolombia?',
+        type: 'question',
+        options: [
+          { text: 'Sí', next: 'ap3' },
+          { text: 'No', next: 'a2_p3' }
+        ]
+      },
+
+      // A: Bancolombia = Sí
+      {
+        id: 'ap3',
+        title: '¿Tiene ecommerce?',
+        type: 'question',
+        options: [
+          { text: 'Sí', next: 'a1_1_p4' },
+          { text: 'No', next: 'a1_2_final' }
+        ]
+      },
+      {
+        id: 'a1_1_p4',
+        title: '¿Cuenta con las tres franquicias?',
+        type: 'question',
+        options: [
+          { text: 'Sí', next: 'a1_1_final1' },
+          { text: 'No', next: 'a1_1_final2' }
+        ]
+      },
+      {
+        id: 'a1_1_final1',
+        resultCategory: 'Ecommerce',
+        resultTitle: 'Revisar cobertura de franquicias',
+        resultText: 'Continuar vinculación ecommerce.',
+        resultFeatures: ['Acepta las tres franquicias', 'Cobertura completa'],
+        type: 'result-final'
+      },
+      {
+        id: 'a1_1_final2',
+        resultCategory: 'Ecommerce',
+        resultTitle: 'Revisar cobertura de franquicias',
+        resultText: 'Continuar vinculación ecommerce.',
+        resultFeatures: ['Pendiente habilitar franquicias', 'Asesoría personalizada'],
+        type: 'result-final'
+      },
+      {
+        id: 'a1_2_final',
+        resultCategory: 'Crecimiento Digital',
+        resultTitle: 'Opciones de crecimiento digital',
+        resultText: 'Mostrar opciones de crecimiento digital.',
+        resultFeatures: ['Soluciones adaptadas', 'Acompañamiento integral'],
+        type: 'result-final'
+      },
+
+      // A: Bancolombia = No
+      {
+        id: 'a2_p3',
+        title: '¿Está satisfecho con su tarifa actual?',
+        type: 'question',
+        options: [
+          { text: 'Sí', next: 'a2_1_final' },
+          { text: 'No', next: 'a2_2_p4' }
+        ]
+      },
+      {
+        id: 'a2_1_final',
+        resultCategory: 'Migración',
+        resultTitle: 'Novedad Cambio Pagador',
+        resultText: 'Iniciar proceso de migración.',
+        resultFeatures: ['Cambio de adquiriente', 'Proceso guiado'],
+        type: 'result-final'
+      },
+      {
+        id: 'a2_2_p4',
+        title: '¿Es cliente Bancolombia?',
+        type: 'question',
+        options: [
+          { text: 'Sí', next: 'a2_2_1_final' },
+          { text: 'No', next: 'a2_2_2_p5' }
+        ]
+      },
+      {
+        id: 'a2_2_1_final',
+        resultCategory: 'Vinculación',
+        resultTitle: 'Proceso de vinculación Wompi',
+        resultText: 'Fin del flujo.',
+        resultFeatures: ['Cliente Bancolombia', 'Vinculación directa'],
+        type: 'result-final'
+      },
+      {
+        id: 'a2_2_2_p5',
+        title: '¿Es persona natural?',
+        type: 'question',
+        options: [
+          { text: 'Sí', next: 'a2_2_2_si_final' },
+          { text: 'No', next: 'a2_2_2_no_final' }
+        ]
+      },
+      {
+        id: 'a2_2_2_si_final',
+        resultCategory: 'Persona Natural',
+        resultTitle: 'Apertura digital + Afiliación Wompi',
+        resultText: 'Apertura digital de cuenta y posterior afiliación a Wompi.',
+        resultFeatures: ['100% digital', 'Sin papeleo', 'Activación inmediata'],
+        type: 'result-final'
+      },
+      {
+        id: 'a2_2_2_no_final',
+        resultCategory: 'Persona Jurídica',
+        resultTitle: 'Direccionar a oficina más cercana',
+        resultText: 'El cliente debe acercarse a una oficina Bancolombia.',
+        resultFeatures: ['Atención presencial', 'Asesoría especializada'],
+        type: 'result-final'
+      },
+
+      // ══════ RUTA B ══════
+      {
+        id: 'bp2',
+        route: 'Ruta B — No recibe pagos con tarjeta',
+        title: '¿Qué tipo de ventas realiza?',
+        type: 'question',
+        options: [
+          { text: 'Digitales', next: 'b1_final' },
+          { text: 'Presenciales', next: 'b2_p3' }
+        ]
+      },
+      {
+        id: 'b1_final',
+        resultCategory: 'Ventas Digitales',
+        resultTitle: 'Ofrecer PDV Wompi',
+        resultText: 'Solución de pago digital para ventas online.',
+        resultFeatures: ['Pagos online', 'Sin datáfono físico', 'Integración rápida'],
+        type: 'result-final'
+      },
+      {
+        id: 'b2_p3',
+        title: '¿Cuál es su nivel transaccional?',
+        type: 'question',
+        options: [
+          { text: 'Bajo', next: 'b2_1_p4' },
+          { text: 'Medio', next: 'b2_2_p4' },
+          { text: 'Alto', next: 'b2_2_p4' }
+        ]
+      },
+
+      // B2.1: nivel bajo
+      {
+        id: 'b2_1_p4',
+        route: 'Nivel bajo',
+        title: '¿Cuenta con dispositivo Android con NFC?',
+        condition: 'Menos de $250.000 por transacción',
+        type: 'question',
+        options: [
+          { text: 'Sí', next: 'b2_1_si_final' },
+          { text: 'No', next: 'b2_1_no_final' }
+        ]
+      },
+      {
+        id: 'b2_1_si_final',
+        resultCategory: 'Tap to Phone',
+        resultTitle: 'Tap to Phone',
+        resultText: 'Convierte tu celular Android en un datáfono con NFC.',
+        resultFeatures: ['Sin equipo adicional', 'Usa tu propio celular', 'Activación inmediata'],
+        type: 'result-final'
+      },
+      {
+        id: 'b2_1_no_final',
+        resultCategory: 'Asesoría',
+        resultTitle: 'Escalar a asesor',
+        resultText: 'Derivar al cliente con un asesor especializado.',
+        resultFeatures: ['Atención personalizada', 'Solución a medida'],
+        type: 'result-final'
+      },
+
+      // B2.2: nivel medio/alto
+      {
+        id: 'b2_2_p4',
+        route: 'Nivel medio / alto',
+        title: '¿Cuál es el nivel de formalidad del negocio?',
+        condition: 'Más de $250.000 por transacción',
+        type: 'question',
+        options: [
+          { text: 'Natural sin RUT', next: 'b2_2_1_final' },
+          { text: 'Natural con RUT', next: 'b2_2_2_p5' },
+          { text: 'Persona jurídica', next: 'b2_2_3_p5' }
+        ]
+      },
+      {
+        id: 'b2_2_1_final',
+        resultCategory: 'Datáfono',
+        resultTitle: 'Datáfono Wompi',
+        resultText: 'Datáfono Wompi para persona natural sin RUT.',
+        resultFeatures: ['Sin requisitos de RUT', 'Activación rápida', 'Marca Wompi'],
+        type: 'result-final'
+      },
+
+      // Persona natural con RUT
+      {
+        id: 'b2_2_2_p5',
+        title: '¿Prefiere comprar o arrendar?',
+        type: 'question',
+        options: [
+          { text: 'Comprar', next: 'b2_2_2_compra_p6' },
+          { text: 'Arrendar', next: 'b2_2_2_arriendo_final' }
+        ]
+      },
+      {
+        id: 'b2_2_2_compra_p6',
+        title: '¿Requiere entrega inmediata?',
+        type: 'question',
+        options: [
+          { text: 'Sí', next: 'b2_2_2_compra_si_final' },
+          { text: 'No', next: 'b2_2_2_compra_no_final' }
+        ]
+      },
+      {
+        id: 'b2_2_2_compra_si_final',
+        resultCategory: 'Datáfono',
+        resultTitle: 'Datáfono Wompi',
+        resultText: 'Compra de datáfono Wompi con entrega inmediata.',
+        resultFeatures: ['Entrega inmediata', 'Compra directa', 'Marca Wompi'],
+        type: 'result-final'
+      },
+      {
+        id: 'b2_2_2_compra_no_final',
+        resultCategory: 'Datáfono',
+        resultTitle: 'Datáfono Credibanco',
+        resultText: 'Compra de datáfono Credibanco con entrega estándar.',
+        resultFeatures: ['Compra directa', 'Red Credibanco', 'Entrega programada'],
+        type: 'result-final'
+      },
+      {
+        id: 'b2_2_2_arriendo_final',
+        resultCategory: 'Datáfono',
+        resultTitle: 'Datáfono Redeban / Minipro',
+        resultText: 'Arriendo de datáfono Redeban o Minipro.',
+        resultFeatures: ['Sin compra inicial', 'Red Redeban', 'Plan mensual'],
+        type: 'result-final'
+      },
+
+      // Persona jurídica
+      {
+        id: 'b2_2_3_p5',
+        title: '¿Prefiere comprar o arrendar?',
+        type: 'question',
+        options: [
+          { text: 'Comprar', next: 'b2_2_3_compra_p6' },
+          { text: 'Arrendar', next: 'b2_2_3_arriendo_final' }
+        ]
+      },
+      {
+        id: 'b2_2_3_compra_p6',
+        title: '¿Requiere entrega inmediata?',
+        type: 'question',
+        options: [
+          { text: 'Sí', next: 'b2_2_3_compra_si_final' },
+          { text: 'No', next: 'b2_2_3_compra_no_final' }
+        ]
+      },
+      {
+        id: 'b2_2_3_compra_si_final',
+        resultCategory: 'Datáfono',
+        resultTitle: 'Datáfono Wompi',
+        resultText: 'Compra de datáfono Wompi con entrega inmediata para persona jurídica.',
+        resultFeatures: ['Entrega inmediata', 'Para personas jurídicas', 'Marca Wompi'],
+        type: 'result-final'
+      },
+      {
+        id: 'b2_2_3_compra_no_final',
+        resultCategory: 'Datáfono',
+        resultTitle: 'Datáfono Credibanco',
+        resultText: 'Compra de datáfono Credibanco con entrega estándar para persona jurídica.',
+        resultFeatures: ['Para personas jurídicas', 'Red Credibanco', 'Entrega programada'],
+        type: 'result-final'
+      },
+      {
+        id: 'b2_2_3_arriendo_final',
+        resultCategory: 'Datáfono',
+        resultTitle: 'Datáfono Redeban / Minipro',
+        resultText: 'Arriendo de datáfono Redeban o Minipro para persona jurídica.',
+        resultFeatures: ['Para personas jurídicas', 'Red Redeban', 'Plan mensual'],
+        type: 'result-final'
+      }
+    ];
+
+    // ── BUILD NODE MAP (validate) ──────────────────────────────
+    const nodeMap = {};
+    for (const n of TREE) {
+      if (nodeMap[n.id]) {
+        console.error('DUPLICATE ID:', n.id);
+      }
+      nodeMap[n.id] = n;
+    }
+
+    // ── VALIDATE ALL next REFS ────────────────────────────────
+    for (const n of TREE) {
+      if (n.type === 'question') {
+        for (const opt of n.options) {
+          if (!nodeMap[opt.next]) {
+            console.error('BROKEN REF:', n.id, '→', opt.next);
+          }
+        }
+      }
+    }
+
+    // ── STATE ───────────────────────────────────────────────────
+    let history = [];      // stack of previous node ids
+    let answers = [];      // {qId, qTitle, aText} pairs for journey summary
+    let currentId = null;
+    let questionCount = 0;
+
+    const TOTAL_Q = TREE.filter(n => n.type === 'question').length;
+
+    // ── DOM REFS ──────────────────────────────────────────────
+    const $wrap = document.getElementById('card-wrap');
+    const $trail = document.getElementById('trail');
+    const $progressLabel = document.getElementById('progress-label');
+    const $progressFill = document.getElementById('progress-fill');
+    const $backBtn = document.getElementById('back-btn');
+
+    // ── EVENT WIRING (single source of truth) ────────────────
+    $backBtn.addEventListener('click', goBack);
+
+    // ── NAV ────────────────────────────────────────────────────
+    function selectOption(nextId, answerText) {
+      const node = nodeMap[nextId];
+      if (!node) { console.error('No node:', nextId); return; }
+
+      // Record the answer to the current question (for journey summary)
+      if (currentId && answerText) {
+        const currentNode = nodeMap[currentId];
+        if (currentNode && currentNode.type === 'question') {
+          answers.push({
+            qId: currentId,
+            qTitle: currentNode.title,
+            aText: answerText
+          });
+        }
+      }
+
+      if (node.type === 'question') questionCount++;
+      history.push(currentId);
+      currentId = node.id;
+      render(node);
+
+      // Celebrate when reaching a final result
+      if (node.type === 'result-final') {
+        launchConfetti();
+      }
+    }
+
+    function goBack() {
+      if (history.length === 0) return;
+      const prevId = history.pop();
+      // If prev was a question, drop its answer
+      const prevNode = nodeMap[prevId];
+      if (prevNode && prevNode.type === 'question') {
+        // Pop the last answer belonging to this question
+        for (let i = answers.length - 1; i >= 0; i--) {
+          if (answers[i].qId === prevId) {
+            answers.splice(i, 1);
+            break;
+          }
+        }
+        questionCount = Math.max(0, questionCount - 1);
+      }
+      if (!prevNode) return;
+      currentId = prevId;
+      render(prevNode);
+    }
+
+    function jumpTo(nodeId) {
+      // Find the index in history
+      const idx = history.indexOf(nodeId);
+      if (idx === -1) return; // not in history
+
+      // Trim history and answers to everything up to (but not including) the target
+      // Find what answers to drop: those whose qId is at or after the target in history
+      // The current node is at history[history.length]; we want to set current to nodeId
+      // Strategy: rebuild answers by replaying choices from start up to nodeId
+      history = history.slice(0, idx);
+      currentId = nodeId;
+      // Recompute answers and questionCount by replaying
+      replayAnswers();
+      render(nodeMap[nodeId]);
+    }
+
+    function replayAnswers() {
+      answers = [];
+      let qCount = 0;
+      let prevId = null;
+      for (const id of history) {
+        const node = nodeMap[id];
+        if (node && node.type === 'question') qCount++;
+        prevId = id;
+      }
+      // The current node
+      const cur = nodeMap[currentId];
+      if (cur && cur.type === 'question') qCount++;
+      questionCount = qCount;
+
+      // Rebuild answers by walking history + finding the option that was clicked
+      answers = [];
+      let walker = 'p1';
+      for (let i = 0; i < history.length; i++) {
+        const fromNode = nodeMap[walker];
+        const toId = history[i];
+        if (fromNode && fromNode.type === 'question') {
+          const opt = fromNode.options.find(o => o.next === toId);
+          if (opt) {
+            answers.push({ qId: walker, qTitle: fromNode.title, aText: opt.text });
+          }
+        }
+        walker = toId;
+      }
+      // Last step: from history[last] to currentId
+      const lastFrom = nodeMap[walker];
+      if (lastFrom && lastFrom.type === 'question') {
+        const opt = lastFrom.options.find(o => o.next === currentId);
+        if (opt) {
+          answers.push({ qId: walker, qTitle: lastFrom.title, aText: opt.text });
+        }
+      }
+    }
+
+    function restart() {
+      history = [];
+      answers = [];
+      questionCount = 0;
+      currentId = 'p1';
+      render(nodeMap['p1']);
+    }
+
+    // ── RENDER ────────────────────────────────────────────────
+    function render(node) {
+      $wrap.innerHTML = '';
+      const card = document.createElement('div');
+      card.className = 'card';
+      card.innerHTML = buildHTML(node);
+      $wrap.appendChild(card);
+
+      updateProgress();
+      updateTrail(node);
+      updateBackBtn();
+    }
+
+    function buildHTML(node) {
+      const parts = [];
+
+      if (node.route) {
+        parts.push(
+          '<div class="route-tag">' +
+            '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="9 18 15 12 9 6"></polyline></svg>' +
+            escapeHTML(node.route) +
+          '</div>'
+        );
+      }
+
+      if (node.type === 'question') {
+        parts.push(
+          '<div class="q-header">' +
+            '<div class="q-num">' + (questionCount + 1) + '</div>' +
+            '<div class="q-text">' + escapeHTML(node.title) + '</div>' +
+          '</div>'
+        );
+
+        if (node.condition) {
+          parts.push(
+            '<div class="condition-box">' +
+              '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"></circle><line x1="12" y1="8" x2="12" y2="12"></line><line x1="12" y1="16" x2="12.01" y2="16"></line></svg>' +
+              '<span>' + escapeHTML(node.condition) + '</span>' +
+            '</div>'
+          );
+        }
+
+        const opts = node.options.map(o =>
+          '<button class="option-btn" data-next="' + o.next + '">' + escapeHTML(o.text) + '</button>'
+        ).join('');
+        parts.push('<div class="q-body"><div class="options">' + opts + '</div></div>');
+      }
+      else if (node.type === 'result-final') {
+        let featuresHTML = '';
+        if (node.resultFeatures && node.resultFeatures.length > 0) {
+          const items = node.resultFeatures.map(f =>
+            '<div class="r-feature">' +
+              '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><polyline points="20 6 9 17 4 12"></polyline></svg>' +
+              '<span>' + escapeHTML(f) + '</span>' +
+            '</div>'
+          ).join('');
+          featuresHTML = '<div class="r-features">' + items + '</div>';
+        }
+
+        // Journey summary
+        let journeyHTML = '';
+        if (answers.length > 0) {
+          const steps = answers.map((a, i) =>
+            '<div class="journey-step">' +
+              '<div class="journey-bullet">' + (i + 1) + '</div>' +
+              '<div>' +
+                '<div class="journey-q">' + escapeHTML(a.qTitle) + '</div>' +
+                '<div class="journey-a">→ ' + escapeHTML(a.aText) + '</div>' +
+              '</div>' +
+            '</div>'
+          ).join('');
+          journeyHTML =
+            '<div class="journey">' +
+              '<div class="journey-label">' +
+                '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"></circle><polyline points="12 6 12 12 16 14"></polyline></svg>' +
+                'Recorrido' +
+              '</div>' +
+              '<div class="journey-steps">' + steps + '</div>' +
+            '</div>';
+        }
+
+        parts.push(
+          '<div class="r-hero">' +
+            '<div class="r-icon animate">' +
+              '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="20 6 9 17 4 12"></polyline></svg>' +
+            '</div>' +
+            (node.resultCategory ? '<div class="r-category">' + escapeHTML(node.resultCategory) + '</div>' : '') +
+            '<div class="r-title">' + escapeHTML(node.resultTitle) + '</div>' +
+            '<div class="r-desc">' + escapeHTML(node.resultText) + '</div>' +
+            '<div class="fin-badge">' +
+              '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"></path><polyline points="22 4 12 14.01 9 11.01"></polyline></svg>' +
+              'Fin del flujo' +
+            '</div>' +
+          '</div>' +
+          '<div class="r-body">' +
+            journeyHTML +
+            featuresHTML +
+            '<div class="r-action-card">' +
+              '<div class="r-action-icon">' +
+                '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path></svg>' +
+              '</div>' +
+              '<div class="r-action-content">' +
+                '<div class="r-action-label">Próximo paso</div>' +
+                '<div class="r-action-text">Contactar al cliente para iniciar el proceso de vinculación.</div>' +
+              '</div>' +
+            '</div>' +
+            '<button class="cta-btn" data-action="restart">' +
+              '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="18" height="18"><polyline points="1 4 1 10 7 10"></polyline><path d="M3.51 15a9 9 0 1 0 .49-4.95"></path></svg>' +
+              'Iniciar nuevo flujo' +
+            '</button>' +
+            '<button class="restart-btn" data-action="restart">Volver al inicio</button>' +
+          '</div>'
+        );
+      }
+
+      return parts.join('');
+    }
+
+    function escapeHTML(s) {
+      return String(s).replace(/[&<>"']/g, c => ({
+        '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+      }[c]));
+    }
+
+    // ── EVENT DELEGATION ──────────────────────────────────────
+    $wrap.addEventListener('click', function(e) {
+      const optBtn = e.target.closest('.option-btn');
+      if (optBtn) {
+        const next = optBtn.getAttribute('data-next');
+        if (next) selectOption(next, optBtn.textContent.trim());
+        return;
+      }
+      const actionBtn = e.target.closest('[data-action="restart"]');
+      if (actionBtn) {
+        restart();
+        return;
+      }
+    });
+
+    // Click on breadcrumb to jump
+    $trail.addEventListener('click', function(e) {
+      const item = e.target.closest('.trail-item');
+      if (!item) return;
+      const targetId = item.getAttribute('data-node-id');
+      if (targetId && targetId !== currentId) {
+        jumpTo(targetId);
+      }
+    });
+
+    // ── CONFETTI ──────────────────────────────────────────────
+    function launchConfetti() {
+      const container = document.createElement('div');
+      container.className = 'confetti-container';
+      document.body.appendChild(container);
+
+      const colors = ['#EB001B', '#F79E1B', '#1A1A2E', '#FFFFFF', '#FFD700'];
+      const count = 50;
+
+      for (let i = 0; i < count; i++) {
+        const piece = document.createElement('div');
+        piece.className = 'confetti';
+        piece.style.left = Math.random() * 100 + '%';
+        piece.style.background = colors[Math.floor(Math.random() * colors.length)];
+        piece.style.animationDelay = Math.random() * 0.3 + 's';
+        piece.style.animationDuration = (2 + Math.random() * 1.5) + 's';
+        // Random size
+        const size = 6 + Math.random() * 8;
+        piece.style.width = size + 'px';
+        piece.style.height = size + 'px';
+        // Random shape (square or circle)
+        if (Math.random() > 0.5) piece.style.borderRadius = '50%';
+        container.appendChild(piece);
+      }
+
+      // Cleanup
+      setTimeout(() => { container.remove(); }, 4000);
+    }
+
+    // ── UI UPDATES ────────────────────────────────────────────
+    function updateProgress() {
+      const current = Math.min(questionCount + 1, TOTAL_Q);
+      const pct = TOTAL_Q > 0 ? Math.round((questionCount / TOTAL_Q) * 100) : 0;
+      $progressFill.style.width = pct + '%';
+      $progressLabel.textContent = current + ' / ' + TOTAL_Q;
+    }
+
+    function updateTrail(node) {
+      $trail.innerHTML = '';
+      // Build a list of {id, title} for every node in the path
+      const items = [];
+      history.forEach(id => {
+        const n = nodeMap[id];
+        if (n) items.push({ id, title: n.title || n.resultTitle || '' });
+      });
+      if (node) items.push({ id: node.id, title: node.title || node.resultTitle || '' });
+
+      items.forEach((it, i) => {
+        if (i > 0) {
+          const sep = document.createElement('span');
+          sep.className = 'trail-sep';
+          sep.textContent = '›';
+          $trail.appendChild(sep);
+        }
+        const isLast = i === items.length - 1;
+        const isClickable = !isLast; // every previous step is clickable
+        const item = document.createElement('span');
+        item.className = 'trail-item' + (isLast ? ' active' : '') + (isClickable ? ' clickable' : '');
+        item.setAttribute('data-node-id', it.id);
+        const txt = it.title.length > 30 ? it.title.substring(0, 28) + '…' : it.title;
+        item.textContent = txt;
+        item.title = isClickable ? 'Click para ir a este paso' : it.title;
+        $trail.appendChild(item);
+      });
+    }
+
+    function updateBackBtn() {
+      $backBtn.classList.toggle('hidden', history.length === 0);
+    }
+
+    // ── BOOT ──────────────────────────────────────────────────
+    currentId = 'p1';
+    render(nodeMap[currentId]);
+  </script>
+</body>
+</html>
